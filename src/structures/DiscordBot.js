@@ -303,6 +303,22 @@ class DiscordBot extends Discord.Client {
     }
 
     createRustplusInstance(guildId, serverIp, appPort, steamId, playerToken) {
+        /* A reconnect timer can still fire after its server was deleted in Discord. Building an
+           instance for a server that is gone crashed the whole bot (RustPlus.build reads its title). */
+        const instance = this.getInstance(guildId);
+        const serverId = `${serverIp}-${appPort}`;
+        if (!instance || !instance.serverList || !instance.serverList.hasOwnProperty(serverId)) {
+            this.log(this.intlGet(null, 'warningCap'),
+                `Not connecting to ${serverId}: server is no longer in the server list.`, 'warn');
+            if (instance && instance.activeServer === serverId) {
+                instance.activeServer = null;
+                this.setInstance(guildId, instance);
+            }
+            this.resetRustplusVariables(guildId);
+            delete this.rustplusInstances[guildId];
+            return null;
+        }
+
         let rustplus = new RustPlus(guildId, serverIp, appPort, steamId, playerToken);
 
         /* Add rustplus instance to Object */
