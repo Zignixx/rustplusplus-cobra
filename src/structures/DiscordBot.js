@@ -340,6 +340,13 @@ class DiscordBot extends Discord.Client {
             const instance = this.getInstance(guildId);
             if (!instance) return;
 
+            /* Active server deleted while the bot was down or mid-reconnect: forget it, otherwise
+               every handler that looks the active server up (battlemetrics, info channel) throws. */
+            if (instance.activeServer !== null && !instance.serverList.hasOwnProperty(instance.activeServer)) {
+                instance.activeServer = null;
+                this.setInstance(guildId, instance);
+            }
+
             if (instance.activeServer !== null && instance.serverList.hasOwnProperty(instance.activeServer)) {
                 this.createRustplusInstance(
                     guildId,
