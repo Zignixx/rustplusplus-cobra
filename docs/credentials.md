@@ -31,6 +31,14 @@
 Since the 5 November 2026 Rust update, game servers no longer accept direct Rust+ connections. The bot now connects through the Facepunch Rust+ relay instead. To do that it needs two things:
 
 * A **Rust+ auth token** for your Steam account. Pass it as the `rustplus_auth_token` option of `/credentials add`. The token is valid for about **14 days**; when it expires, run `/credentials add` again with a fresh token (re-adding an already registered account refreshes it instead of failing).
+
+  **Getting the token:** since Facepunch's October 2026 login rework, older tools (`rustplus.js fcm-register`, the credential application) no longer receive the token, and the login refuses Windows browsers at its last step. Use [`tools/rustplus-token.js`](../tools/rustplus-token.js) instead (Node.js 18+, Google Chrome or Microsoft Edge):
+
+  ```
+  node rustplus-token.js --android-id <gcm_android_id> --security-token <gcm_security_token>
+  ```
+
+  A browser window opens; sign in with Steam. The script reads the token from the login's final redirect and prints the complete `/credentials add` command (with the token's own issue and expiry dates) to paste in Discord. Use the GCM ids you registered before; leave them out and the command shows placeholders.
 * The **relay server id**, which the bot receives in the pairing notification. Servers that were paired before this change do not have it, so **pair each server again** in-game (see [Pair and Connect to a Server](pair_and_connect_to_server.md)).
 
 Without a token or relay server id the bot falls back to the old direct connection, which no longer works on up-to-date servers.
