@@ -643,6 +643,12 @@ module.exports = async (client, interaction) => {
 
         await DiscordTools.deleteMessageById(guildId, instance.channelId.servers, server.messageId);
 
+        /* Also when no instance is alive right now (e.g. between two reconnect attempts): the
+           active server must not point to a deleted entry, and a pending reconnect must stop. */
+        if (instance.activeServer === ids.serverId) {
+            instance.activeServer = null;
+            client.resetRustplusVariables(guildId);
+        }
         delete instance.serverList[ids.serverId];
         client.setInstance(guildId, instance);
     }
